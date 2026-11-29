@@ -2,5 +2,4 @@ services:
   - type: web
     name: snoopy-cinema-summons
     runtime: static
-    plan: free
     staticPublishPath: .
