@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Movie Summons — a Snoopy cinema negotiation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EB;
+    --ink:#1A1A1A;
+    --yellow:#F4D03F;
+    --red:#D9381E;
+    --teal:#2E86AB;
+    --cream:#FFFDF6;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    padding:28px 14px 60px;
+    color:var(--ink);
+    font-family:'Patrick Hand','Comic Sans MS',cursive;
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(26,26,26,.10) 1px, transparent 1.2px);
+    background-size:12px 12px;
+  }
+  .paper{
+    max-width:980px;
+    margin:0 auto;
+    background:var(--paper);
+    border:3px solid var(--ink);
+    box-shadow:10px 10px 0 var(--ink);
+    padding:20px 24px 16px;
+    position:relative;
+  }
+  .paper::before{
+    content:"";position:absolute;inset:6px;border:1px solid rgba(26,26,26,.18);pointer-events:none;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{text-align:center;border-bottom:5px double var(--ink);padding-bottom:12px}
+  .masthead h1{
+    font-family:Georgia,'Times New Roman',serif;
+    font-size:clamp(38px,7.5vw,76px);
+    line-height:1;letter-spacing:-.035em;margin:12px 0 4px;font-weight:900;
+  }
+
+  /* ---------- panels ---------- */
+  .stage{display:none;position:relative;animation:panelIn .35s ease both}
+  .stage.active{display:block}
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px) rotate(-.4deg)}to{opacity:1;transform:none}}
+  .panel{
+    position:relative;
+    border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink);
+    background:var(--cream);
+    padding:18px 20px 22px;
+    overflow:hidden;
+  }
+  .panel::before{
+    content:"";position:absolute;right:-6px;top:-6px;width:150px;height:110px;
+    background-image:radial-gradient(var(--ink) 1.1px,transparent 1.2px);
+    background-size:8px 8px;opacity:.10;pointer-events:none;
+  }
+  .stage-nav{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  /* ---------- buttons ---------- */
+  .comic-btn{
+    font-family:'Patrick Hand',cursive;font-size:22px;line-height:1.05;
+    background:var(--yellow);color:var(--ink);
+    border:3px solid var(--ink);border-radius:3px;
+    box-shadow:4px 4px 0 var(--ink);
+    padding:10px 18px;cursor:pointer;
+    transition:transform .13s ease,box-shadow .13s ease,background .13s ease,opacity .2s ease;
+    text-align:center;
+  }
+  .comic-btn:hover{transform:scale(1.045) rotate(-1deg);background:#FFE07A}
+  .comic-btn:active{transform:translate(3px,3px) rotate(-1deg);box-shadow:1px 1px 0 var(--ink)}
+  .comic-btn:focus-visible{outline:3px dashed var(--teal);outline-offset:4px}
+  .comic-btn small{display:block;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.02em}
+  .comic-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:2px 2px 0 var(--ink);transform:none;background:#E7E1D2}
+  .btn-red{background:var(--red);color:var(--cream)}
+  .btn-red:hover{background:#E84B2E}
+  .btn-ghost{background:var(--cream);font-size:17px;padding:7px 13px;box-shadow:3px 3px 0 var(--ink)}
+  .btn-teal{background:var(--teal);color:var(--cream)}
+
+  /* ---------- pasted-in image assets (Exhibits A & B) ---------- */
+  .exhibit{
+    display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;
+  }
+  .exhibit img{
+    display:block;max-width:100%;max-height:170px;object-fit:contain;
+    background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:4px;
+  }
+  .side-exhibit img{max-height:115px}
+
+  /* ---------- animated guest star (stage 4) ---------- */
+  .celebrate-title-row{display:flex;justify-content:center;margin:0 0 16px}
+  .celebrate-gif{display:block;flex:0 0 auto;transform:rotate(-3deg)}
+  .celebrate-gif img{
+    display:block;width:88px;height:auto;background:#fff;
+    border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  }
+  .date-picker{
+    display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+    margin:0 0 16px;
+  }
+  .date-picker label{
+    font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;
+  }
+  .date-picker input{
+    font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--ink);
+    background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:7px 10px;cursor:pointer;
+  }
+  .date-picker input:focus-visible{outline:3px dashed var(--teal);outline-offset:4px}
+
+  /* ---------- speech bubble ---------- */
+  .panel-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center}
+  .bubble{
+    position:relative;background:#fff;border:3px solid var(--ink);border-radius:26px 26px 26px 5px;
+    box-shadow:4px 4px 0 var(--ink);padding:20px 20px 22px;font-size:clamp(19px,2.4vw,25px);line-height:1.28;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:30px;bottom:-23px;
+    border-top:23px solid var(--ink);border-right:26px solid transparent;
+  }
+  .bubble::before{
+    content:"";position:absolute;left:34px;bottom:-17px;z-index:1;
+    border-top:18px solid #fff;border-right:19px solid transparent;
+  }
+  .ink-bold{font-weight:700;border-bottom:2px solid var(--red)}
+
+  /* ---------- stage 2 dodge ---------- */
+  .scene-wrap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+  .question{
+    font-size:clamp(21px,2.8vw,30px);line-height:1.2;margin:0 0 6px;font-weight:700;
+  }
+  .dodge-scene{
+    position:relative;min-height:310px;margin-top:12px;
+    border:2px dashed rgba(26,26,26,.4);background:rgba(244,208,63,.13);
+  }
+  #yesBtn{position:absolute;left:5%;top:54%;width:min(300px,62%);z-index:2}
+  #yesBtn.victory{background:var(--yellow);transform:scale(1.08) rotate(-1deg);box-shadow:6px 6px 0 var(--ink)}
+  #noBtn{
+    position:absolute;z-index:3;max-width:min(240px,44%);
+    font-size:18px;padding:8px 12px;background:var(--cream);
+    border-style:dashed;transform:rotate(-2deg);
+    transition:left .34s cubic-bezier(.2,.9,.2,1),top .34s cubic-bezier(.2,.9,.2,1),transform .2s,opacity .3s;
+  }
+  #noBtn:hover{transform:rotate(2deg) scale(1.03);background:#fff}
+  #noBtn.vanished{transform:scale(.15) rotate(30deg);opacity:0;pointer-events:none}
+  .woodstock-fly{position:absolute;width:52px;height:52px;z-index:4;pointer-events:none;animation:flyAway 1.05s cubic-bezier(.3,-.2,.5,1) forwards}
+  .woodstock-fly img{display:block;width:100%;height:100%;object-fit:contain}
+  @keyframes flyAway{
+    0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+    35%{transform:translate(28px,-44px) rotate(18deg) scale(1.05)}
+    100%{transform:translate(190px,-320px) rotate(75deg) scale(.35);opacity:0}
+  }
+  .dodge-note{
+    margin-top:8px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+    text-transform:uppercase;color:var(--red);
+  }
+  .shake{animation:shake .24s linear}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+  /* ---------- stage 3 treaty ---------- */
+  .treaty{
+    border:3px solid var(--ink);background:var(--cream);padding:16px 18px;
+    box-shadow:4px 4px 0 var(--ink);position:relative;
+  }
+  .treaty h3{
+    margin:0 0 4px;font-family:'Space Mono',monospace;font-size:clamp(15px,2.3vw,22px);
+    letter-spacing:.04em;text-transform:uppercase;text-align:center;
+  }
+  .clause{
+    display:flex;gap:11px;align-items:flex-start;
+    padding:8px 0;border-bottom:1px dashed rgba(26,26,26,.35);font-size:20px;line-height:1.25;cursor:pointer;
+  }
+  .clause input{position:absolute;opacity:0;width:1px;height:1px}
+  .box{
+    flex:0 0 24px;width:24px;height:24px;margin-top:2px;
+    border:3px solid var(--ink);background:#fff;position:relative;
+  }
+  .clause input:checked + .box::after{
+    content:"✗";position:absolute;inset:-7px 0 0 2px;color:var(--red);
+    font-family:'Space Mono',monospace;font-size:29px;font-weight:700;line-height:1;
+  }
+  .clause input:focus-visible + .box{outline:3px dashed var(--teal);outline-offset:3px}
+  .clause.optional{color:#555}
+  .selectors{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .selector h4{
+    margin:0 0 9px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    border-bottom:3px solid var(--ink);padding-bottom:5px;
+  }
+  .choices{display:flex;flex-direction:column;gap:8px}
+  .choice{cursor:pointer;display:block}
+  .choice input{position:absolute;opacity:0;width:1px;height:1px}
+  .choice-face{
+    display:block;border:2px solid var(--ink);background:var(--cream);padding:8px 10px;
+    font-size:17px;line-height:1.15;transition:transform .12s,box-shadow .12s,background .12s;
+  }
+  .choice:hover .choice-face{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .choice input:checked + .choice-face{background:var(--yellow);box-shadow:4px 4px 0 var(--ink);transform:translate(-1px,-1px);font-weight:700}
+  .choice input:focus-visible + .choice-face{outline:3px dashed var(--teal);outline-offset:3px}
+  .sign-row{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:18px}
+
+  /* ---------- stage 4 ticket ---------- */
+  .ticket{
+    display:grid;grid-template-columns:minmax(0,1fr) 190px;
+    position:relative;background:var(--cream);border:3px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+  }
+  .ticket::before,.ticket::after{
+    content:"";position:absolute;width:22px;height:22px;border-radius:50%;
+    background:var(--paper);border:3px solid var(--ink);top:50%;transform:translateY(-50%);z-index:2;
+  }
+  .ticket::before{left:-13px}
+  .ticket::after{right:-13px}
+  .ticket-main{padding:18px 22px 46px}
+  .ticket-ribbon{
+    background:var(--teal);color:var(--cream);margin:-18px -22px 14px;padding:8px 22px;
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+    border-bottom:3px solid var(--ink);
+  }
+  .ticket-title{font-family:'Space Mono',monospace;font-size:clamp(16px,2.6vw,24px);font-weight:700;letter-spacing:.02em;margin:0 0 14px;text-transform:uppercase}
+  .ticket-row{
+    display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;
+    padding:7px 0;border-bottom:1px dashed rgba(26,26,26,.45);
+    font-family:'Space Mono',monospace;font-size:12px;line-height:1.5;
+  }
+  .ticket-row .key{font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+  .ticket-row .val{font-weight:700;overflow-wrap:anywhere}
+  .stamp{
+    position:absolute;right:214px;bottom:9px;transform:rotate(-11deg);
+    border:3px double var(--red);color:var(--red);padding:4px 9px;
+    font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.06em;
+    opacity:.85;pointer-events:none;text-align:center;
+  }
+  .ticket-stub{
+    border-left:3px dashed var(--ink);padding:16px 12px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;
+    background:rgba(244,208,63,.14);
+  }
+  .stub-word{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+  .barcode{
+    width:100%;height:48px;
+    background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 17px);
+    border:2px solid var(--ink);
+  }
+  .serial{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em}
+  .ticket-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:720px){
+    body{padding:14px 8px 40px}
+    .paper{padding:14px 14px 12px;box-shadow:6px 6px 0 var(--ink)}
+    .panel{padding:14px 13px 18px}
+    .panel-grid{grid-template-columns:1fr;gap:10px}
+    .exhibit img{max-height:190px}
+    .side-exhibit img{max-height:105px}
+    .celebrate-title-row{flex-direction:column;text-align:center}
+    .celebrate-gif img{width:72px}
+    .bubble{margin-bottom:16px}
+    .scene-wrap{grid-template-columns:1fr;justify-items:center}
+    .dodge-scene{min-height:340px;margin-top:16px}
+    #yesBtn{left:4%;top:52%;width:min(270px,66%)}
+    #noBtn{max-width:55%;font-size:16px}
+    .selectors{grid-template-columns:1fr}
+    .ticket{grid-template-columns:1fr}
+    .ticket-stub{border-left:0;border-top:3px dashed var(--ink);flex-direction:row;flex-wrap:wrap;padding:12px}
+    .ticket-stub .stub-word,.ticket-stub .serial{width:100%}
+    .barcode{width:150px}
+    .stamp{right:12px;bottom:8px;font-size:8px}
+    .ticket-row{grid-template-columns:96px minmax(0,1fr)}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    body *{visibility:hidden}
+    .ticket,.ticket *{visibility:visible}
+    .ticket{position:absolute;left:0;top:0;box-shadow:none;width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="paper">
+  <header class="masthead">
+    <h1>The Movie Summons</h1>
+  </header>
+
+  <main>
+    <!-- ============ STAGE 1 ============ -->
+    <section class="stage active" id="stage1">
+      <div class="panel">
+        <div class="panel-grid">
+          <div class="exhibit">
+            <img src="assets/pngwing.com.png" alt="Snoopy illustration" loading="lazy">
+          </div>
+
+          <div>
+            <div class="bubble">
+              I finally decided to touch some grass and maybe catch a movie. Could use some company, preferably yours, though I can't promise I'll be paying much attention to the movie.
+            </div>
+            <div class="stage-nav"><button class="comic-btn btn-red" id="inspectBtn">Inspect the Demands →</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STAGE 2 ============ -->
+    <section class="stage" id="stage2">
+      <div class="panel">
+        <div class="scene-wrap">
+          <div class="exhibit side-exhibit">
+            <img src="assets/pngwing.com%20(1).png" alt="Snoopy line drawing" loading="lazy">
+          </div>
+          <div>
+            <p class="question">Official question: are you showing up to this movie, or are you going to flake?
+            </p>
+            <div class="dodge-scene" id="dodgeScene">
+              <button class="comic-btn btn-red" id="yesBtn" type="button">Fine, I'll go <small>(since you're begging)</small></button>
+              <button class="comic-btn evasive" id="noBtn" type="button">No, I hate fun</button>
+            </div>
+            <p class="dodge-note" id="dodgeNote" hidden>Woodstock has left the building. You may proceed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STAGE 3 ============ -->
+    <section class="stage" id="stage3">
+      <div class="panel">
+        <div class="treaty">
+          <h3>Official Cinema Treaty</h3>
+
+          <label class="clause">
+            <input type="checkbox" id="clause1" checked>
+            <span class="box" aria-hidden="true"></span>
+            <span>I agree not to talk during the best scenes (unless it's a top-tier joke).</span>
+          </label>
+          <label class="clause">
+            <input type="checkbox" id="clause2" checked>
+            <span class="box" aria-hidden="true"></span>
+            <span>do you confirm your attendance and agree not to breach this cinematic agreement through last-minute cancellations or suspicious excuses?</span>
+          </label>
+          <label class="clause optional">
+            <input type="checkbox" id="clause3">
+            <span class="box" aria-hidden="true"></span>
+            <span>I acknowledge <span data-config="myName"></span> has superior movie taste (optional, but legally binding).</span>
+          </label>
+        </div>
+
+        <div class="selectors">
+          <div class="selector">
+            <h4>Pick Your Poison · Snack</h4>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="snack" value="Caramel Popcorn" checked><span class="choice-face">Caramel Popcorn</span></label>
+              <label class="choice"><input type="radio" name="snack" value="Overpriced Nachos"><span class="choice-face">Overpriced Nachos</span></label>
+              <label class="choice"><input type="radio" name="snack" value="Sneaking in Outside Snacks like Criminals"><span class="choice-face">Sneaking in Outside Snacks like Criminals</span></label>
+            </div>
+          </div>
+          <div class="selector">
+            <h4>Movie Vibe Selector</h4>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="vibe" value="Action / Chaos" checked><span class="choice-face">Action / Chaos</span></label>
+              <label class="choice"><input type="radio" name="vibe" value="Rom-com"><span class="choice-face">Rom-com</span></label>
+              <label class="choice"><input type="radio" name="vibe" value="Whatever has the best trailers"><span class="choice-face">Whatever has the best trailers</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sign-row">
+          <button class="comic-btn btn-teal" id="signBtn" type="button">Sign &amp; Claim Boarding Pass →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STAGE 4 ============ -->
+    <section class="stage" id="stage4">
+      <div class="panel">
+        <div class="celebrate-title-row">
+          <a class="celebrate-gif" href="https://www.animatedimages.org/cat-snoopy-1543.htm" target="_blank" rel="noopener noreferrer" aria-label="Animated Snoopy, via animatedimages.org">
+            <img src="assets/animated-snoopy-0021.gif" alt="Animated Snoopy celebrating" loading="lazy">
+          </a>
+        </div>
+
+        <div class="date-picker">
+          <label for="datePicker">Pick a date</label>
+          <input type="date" id="datePicker" aria-label="Pick a movie date">
+        </div>
+
+        <div class="ticket" id="ticket">
+          <div class="ticket-main">
+            <div class="ticket-ribbon">Admit one · No refunds · No excuses · No flaking</div>
+            <p class="ticket-title">VIP Boarding Pass — Cinema Division</p>
+            <div class="ticket-row"><span class="key">Passenger</span><span class="val" data-config="friendName"></span></div>
+            <div class="ticket-row"><span class="key">Host</span><span class="val" data-config="myName"></span></div>
+            <div class="ticket-row"><span class="key">Movie</span><span class="val" data-ticket="movie"></span></div>
+            <div class="ticket-row"><span class="key">Date</span><span class="val" data-ticket="date"></span></div>
+            <div class="stamp">APPROVED<br>BY JOE COOL</div>
+          </div>
+          <div class="ticket-stub">
+            <span class="stub-word">Stub · Keep for evidence</span>
+            <div class="barcode" aria-hidden="true"></div>
+            <span class="serial" id="serialNumber">SN-0000</span>
+          </div>
+        </div>
+
+        <div class="ticket-actions">
+          <button class="comic-btn" id="whatsappBtn" type="button">Share Ticket</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1/dist/confetti.browser.min.js"></script>
+<script>
+/* ============================================================================
+   CONFIG — EDIT THIS BLOCK. NOTHING ELSE NEEDS TOUCHING.
+   Names, location, and the sarcastic excuse labels are read from here.
+   Movie genre comes from Stage 3; the date comes from the picker in Stage 4.
+   ============================================================================ */
+const CONFIG = {
+  myName: "Abhi",                              // you, the "host"
+  friendName: "Sharayu",                       // who the ticket is made out to
+  theaterLocation: "[Theater Name]",           // e.g. "The Local Cinema"
+  // Sarcastic labels for the evasive "No" button, in dodge order.
+  noButtonTexts: [
+    "Nice try.",
+    "Error 404: Excuse not found.",
+    "Woodstock says you're lying.",
+    "Joe Cool doesn't accept rejections.",
+    "Your couch isn't that interesting."
+  ]
+};
+/* ======================= END OF CONFIG ==================================== */
+
+/* ---------- small utilities ---------- */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+/* Fill every element marked with data-config="key" from CONFIG. */
+$$('[data-config]').forEach(el => {
+  const value = CONFIG[el.dataset.config];
+  if (value !== undefined) el.textContent = value;
+});
+
+/* ---------- stage navigation ---------- */
+function showStage(n){
+  $$('.stage').forEach((el, i) => el.classList.toggle('active', i + 1 === n));
+  if (n === 2) requestAnimationFrame(placeNoInitial);
+  if (n === 4) { fillTicket(); fireConfetti(); }
+  const paperTop = $('.paper').getBoundingClientRect().top + window.scrollY - 12;
+  if (window.scrollY > paperTop + 40) window.scrollTo({top: paperTop, behavior: 'smooth'});
+}
+
+$('#inspectBtn').addEventListener('click', () => showStage(2));
+$('#yesBtn').addEventListener('click', () => showStage(3));
+$('#signBtn').addEventListener('click', () => { if (!$('#signBtn').disabled) showStage(4); });
+
+/* ---------- stage 2: the runaway "No" ---------- */
+const scene = $('#dodgeScene');
+const noBtn = $('#noBtn');
+const yesBtn = $('#yesBtn');
+let dodgeCount = 0;
+let noGone = false;
+let lastDodge = 0;
+
+function overlaps(ax, ay, aw, ah, bx, by, bw, bh, pad = 0){
+  return ax < bx + bw + pad && ax + aw + pad > bx && ay < by + bh + pad && ay + ah + pad > by;
+}
+function setNoPosition(x, y){
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+}
+function placeNoInitial(){
+  if (noGone) return;
+  const s = scene.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+  const pad = 14;
+  setNoPosition(
+    Math.max(pad, Math.min(s.width - b.width - pad, s.width * .64)),
+    Math.max(pad, Math.min(s.height - b.height - pad, s.height * .12))
+  );
+}
+function dodge(e){
+  if (e && e.cancelable) e.preventDefault();
+  if (noGone) return;
+  const now = Date.now();
+  if (now - lastDodge < 90) return;   // stops touchstart+click double-firing
+  lastDodge = now;
+
+  dodgeCount++;
+  if (dodgeCount > CONFIG.noButtonTexts.length) { escapeNo(); return; }
+  // Change the label first: longer excuses make the button wider, and the
+  // random position below must be calculated against its NEW width.
+  noBtn.textContent = CONFIG.noButtonTexts[dodgeCount - 1];
+
+  const s = scene.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+  const y = yesBtn.getBoundingClientRect();
+  const pad = 14;
+  let x = pad, yy = pad, tries = 0;
+  do {
+    x = pad + Math.random() * Math.max(1, s.width - b.width - pad * 2);
+    yy = pad + Math.random() * Math.max(1, s.height - b.height - pad * 2);
+    tries++;
+  } while (tries < 40 && (
+    Math.hypot(x - (b.left - s.left), yy - (b.top - s.top)) < Math.min(s.width, s.height) * .32 ||
+    overlaps(x, yy, b.width, b.height, y.left - s.left, y.top - s.top, y.width, y.height, 12)
+  ));
+  setNoPosition(x, yy);
+  scene.classList.remove('shake');
+  void scene.offsetWidth;
+  scene.classList.add('shake');
+  if (dodgeCount >= CONFIG.noButtonTexts.length) setTimeout(escapeNo, 520);
+}
+function escapeNo(){
+  if (noGone) return;
+  noGone = true;
+  const r = noBtn.getBoundingClientRect();
+  const s = scene.getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'woodstock-fly';
+  fly.innerHTML = '<img src="assets/pngwing.com%20(1).png" alt="">';
+  fly.style.left = (r.left - s.left) + 'px';
+  fly.style.top = (r.top - s.top) + 'px';
+  scene.appendChild(fly);
+  noBtn.classList.add('vanished');
+  $('#dodgeNote').hidden = false;
+  yesBtn.classList.add('victory');
+  setTimeout(() => fly.remove(), 1200);
+}
+
+noBtn.addEventListener('mouseenter', dodge);
+noBtn.addEventListener('touchstart', dodge, {passive: false});
+noBtn.addEventListener('click', dodge);
+noBtn.addEventListener('focus', () => setTimeout(dodge, 0));
+window.addEventListener('resize', () => { if ($('#stage2').classList.contains('active')) placeNoInitial(); });
+
+/* ---------- stage 3: treaty + selectors ---------- */
+const c1 = $('#clause1'), c2 = $('#clause2'), c3 = $('#clause3');
+const signBtn = $('#signBtn');
+function updateTreaty(){
+  signBtn.disabled = !(c1.checked && c2.checked);
+}
+[c1, c2, c3].forEach(c => c.addEventListener('change', updateTreaty));
+updateTreaty();
+
+function selectedValue(name){
+  const input = document.querySelector(`input[name="${name}"]:checked`);
+  return input ? input.value : 'Undecided (suspicious)';
+}
+const state = {snack: '', vibe: '', date: ''};
+
+/* ---------- stage 4: ticket + confetti ---------- */
+function formatDate(value){
+  const parts = value.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(n => !n)) return '';
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day)
+    .toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+}
+function updateDate(){
+  state.date = formatDate($('#datePicker').value) || 'Date TBD — pick one above';
+  $$('[data-ticket="date"]').forEach(el => el.textContent = state.date);
+}
+$('#datePicker').addEventListener('change', updateDate);
+updateDate();
+
+function fillTicket(){
+  state.snack = selectedValue('snack');
+  state.vibe = selectedValue('vibe');
+  updateDate();
+  $$('[data-ticket="movie"]').forEach(el => el.textContent = state.vibe);
+  $('#serialNumber').textContent = 'SN-' + String(Math.floor(Math.random() * 9000) + 1000);
+}
+function receiptText(){
+  return [
+    '🧾 SNOOPY CINEMA RECEIPT — I officially caved.',
+    `PASSENGER: ${CONFIG.friendName}`,
+    `HOST: ${CONFIG.myName}`,
+    `FILM: ${state.vibe}`,
+    `WHEN: ${state.date}`,
+    `WHERE: ${CONFIG.theaterLocation}`,
+    `SNACK: ${state.snack}`,
+    `VIBE: ${state.vibe}`,
+    'STATUS: no refunds, no excuses, no flaking.'
+  ].join('\n');
+}
+/* ---------- share the boarding pass as an actual PNG ---------- */
+const ticketArt = new Image();
+ticketArt.src = 'assets/pngwing.com.png';
+
+function wrapText(g, text, x, y, maxWidth, lineHeight){
+  const words = String(text).trim().split(/\s+/);
+  let line = '';
+  for (const word of words){
+    const test = line ? line + ' ' + word : word;
+    if (g.measureText(test).width > maxWidth && line){
+      g.fillText(line, x, y);
+      y += lineHeight;
+      line = word;
+    } else line = test;
+  }
+  if (line) g.fillText(line, x, y);
+  return y + lineHeight;
+}
+function renderTicketCanvas(includeArt = true){
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 720;
+  const g = c.getContext('2d');
+
+  g.fillStyle = '#FAF6EB'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(26,26,26,.055)';
+  for (let y = 10; y < c.height; y += 16)
+    for (let x = 10; x < c.width; x += 16){ g.beginPath(); g.arc(x, y, 1.1, 0, Math.PI * 2); g.fill(); }
+
+  g.save();
+  g.shadowColor = 'rgba(26,26,26,.8)'; g.shadowOffsetX = 10; g.shadowOffsetY = 10;
+  g.fillStyle = '#FFFDF6'; g.fillRect(60, 55, 1080, 610);
+  g.restore();
+  g.strokeStyle = '#1A1A1A'; g.lineWidth = 6; g.strokeRect(60, 55, 1080, 610);
+
+  g.fillStyle = '#2E86AB'; g.fillRect(60, 55, 1080, 70);
+  g.fillStyle = '#FFFDF6'; g.font = 'bold 23px "Space Mono", monospace'; g.textBaseline = 'middle';
+  g.fillText('ADMIT ONE  ·  NO REFUNDS  ·  NO EXCUSES', 92, 91);
+
+  g.fillStyle = '#1A1A1A'; g.font = 'bold 34px "Space Mono", monospace';
+  g.fillText('VIP BOARDING PASS', 92, 168);
+
+  g.setLineDash([9, 9]); g.lineWidth = 3;
+  g.beginPath(); g.moveTo(870, 145); g.lineTo(870, 665); g.stroke(); g.setLineDash([]);
+
+  const rows = [
+    ['PASSENGER', $('[data-config="friendName"]').textContent],
+    ['HOST', $('[data-config="myName"]').textContent],
+    ['MOVIE', $('[data-ticket="movie"]').textContent],
+    ['DATE', $('[data-ticket="date"]').textContent]
+  ];
+  let y = 226;
+  rows.forEach(([key, value]) => {
+    g.fillStyle = '#666'; g.font = 'bold 15px "Space Mono", monospace';
+    g.fillText(key, 92, y - 12);
+    g.fillStyle = '#1A1A1A'; g.font = 'bold 27px "Space Mono", monospace';
+    const endY = wrapText(g, value || '—', 92, y + 18, 740, 34);
+    y = Math.max(y + 74, endY + 18);
+  });
+
+  g.save(); g.translate(560, 590); g.rotate(-.14);
+  g.strokeStyle = '#D9381E'; g.lineWidth = 4;
+  g.strokeRect(-118, -30, 236, 60); g.strokeRect(-111, -23, 222, 46);
+  g.fillStyle = '#D9381E'; g.font = 'bold 19px "Space Mono", monospace'; g.textAlign = 'center';
+  g.fillText('APPROVED BY JOE COOL', 0, 6);
+  g.restore(); g.textAlign = 'left';
+
+  if (includeArt && ticketArt.complete && ticketArt.naturalWidth > 0){
+    const scale = Math.min(220 / ticketArt.naturalWidth, 245 / ticketArt.naturalHeight);
+    const w = ticketArt.naturalWidth * scale, h = ticketArt.naturalHeight * scale;
+    g.drawImage(ticketArt, 870 + (270 - w) / 2, 160 + (255 - h) / 2, w, h);
+  }
+  g.fillStyle = '#1A1A1A'; g.font = 'bold 14px "Space Mono", monospace'; g.textAlign = 'center';
+  g.fillText('STUB · KEEP FOR EVIDENCE', 1005, 435);
+  let bx = 902;
+  while (bx < 1108){
+    const w = 2 + Math.floor(Math.random() * 5);
+    g.fillRect(bx, 470, w, 52);
+    bx += w + 2 + Math.floor(Math.random() * 4);
+  }
+  g.fillText($('#serialNumber').textContent, 1005, 556);
+  g.textAlign = 'left';
+  return c;
+}
+function canvasToPng(canvas, name, url){
+  const binary = atob(url.slice(url.indexOf(',') + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return {
+    blob: new Blob([bytes], {type: 'image/png'}),
+    file: new File([bytes], name, {type: 'image/png'})
+  };
+}
+function flashButton(btn, message){
+  if (!btn.dataset.originalLabel) btn.dataset.originalLabel = btn.textContent;
+  btn.textContent = message;
+  clearTimeout(btn._flashTimer);
+  btn._flashTimer = setTimeout(() => { btn.textContent = btn.dataset.originalLabel; }, 2600);
+}
+function fallbackShare(dataURL, text, btn){
+  const a = document.createElement('a');
+  a.href = dataURL; a.download = 'snoopy-cinema-pass.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  flashButton(btn, 'PNG saved — attach in WhatsApp');
+}
+function shareTicketImage(){
+  const btn = $('#whatsappBtn');
+  let canvas, dataURL;
+  try {
+    canvas = renderTicketCanvas(true);
+    dataURL = canvas.toDataURL('image/png');
+  } catch (err) {
+    // Local file:// images taint the canvas. Redraw without the photo.
+    try {
+      canvas = renderTicketCanvas(false);
+      dataURL = canvas.toDataURL('image/png');
+    } catch (fatal) { flashButton(btn, 'Could not render ticket'); return; }
+  }
+  const {file} = canvasToPng(canvas, 'snoopy-cinema-pass.png', dataURL);
+  const text = `VIP cinema pass for ${CONFIG.friendName} — ${state.vibe} on ${state.date}.`;
+  // Share the FILE ONLY. Adding text alongside an image makes WhatsApp on
+  // Android pick the text intent and drop the image.
+  if (typeof navigator.share === 'function'){
+    try {
+      flashButton(btn, 'Opening share sheet…');
+      const result = navigator.share({files: [file], title: 'VIP Boarding Pass'});
+      if (result && typeof result.catch === 'function')
+        result.catch(err => { if (err.name !== 'AbortError') fallbackShare(dataURL, text, btn); });
+      return;
+    } catch (err) { /* share unavailable — fall back */ }
+  }
+  fallbackShare(dataURL, text, btn);
+}
+$('#whatsappBtn').addEventListener('click', shareTicketImage);
+
+const WOODSTOCK_PATH = 'M20 8 C29 8 34 15 34 23 C34 31 28 36 20 36 C12 36 6 30 6 22 C6 14 12 8 20 8 Z M33 17 L43 20 L33 24 Z M15 35 L12 42 L18 42 Z M24 35 L22 42 L28 42 Z M18 8 L20 2 L23 9 Z';
+const KERNEL_PATH = 'M12 18 C8 10 16 4 22 8 C27 2 36 8 34 15 C42 17 41 27 34 28 C33 36 23 38 20 32 C12 35 5 27 12 18 Z';
+function fallbackConfetti(){
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const resize = () => {
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  };
+  resize();
+  addEventListener('resize', resize);
+  const colors = ['#F4D03F', '#FFF3C4', '#D9381E', '#2E86AB', '#1A1A1A'];
+  const bits = Array.from({length: 130}, () => ({
+    x: innerWidth * (.25 + Math.random() * .5), y: innerHeight * .38,
+    vx: (Math.random() - .5) * 13, vy: -8 - Math.random() * 12,
+    r: 3 + Math.random() * 5, c: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+    round: Math.random() < .35
+  }));
+  let ticks = 0;
+  (function frame(){
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    bits.forEach(b => {
+      b.vy += .45; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = b.c;
+      if (b.round) { ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7); ctx.fill(); }
+      else ctx.fillRect(-b.r, -b.r / 2, b.r * 2, b.r);
+      ctx.restore();
+    });
+    if (++ticks < 170) requestAnimationFrame(frame);
+    else canvas.remove();
+  })();
+}
+function fireConfetti(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof window.confetti !== 'function') { fallbackConfetti(); return; }
+  const bird = confetti.shapeFromPath({path: WOODSTOCK_PATH});
+  const kernel = confetti.shapeFromPath({path: KERNEL_PATH});
+  const palette = ['#F4D03F', '#FFF3C4', '#D9381E', '#2E86AB', '#1A1A1A'];
+  confetti({particleCount: 90, spread: 82, startVelocity: 34, origin: {y: .5},
+    colors: palette, shapes: [bird, kernel, 'square'], scalar: .95, disableForReducedMotion: true});
+  setTimeout(() => confetti({particleCount: 55, spread: 120, angle: 60, origin: {x: .12, y: .62},
+    colors: palette, shapes: [kernel, bird, 'circle'], scalar: .8, disableForReducedMotion: true}), 220);
+  setTimeout(() => confetti({particleCount: 55, spread: 120, angle: 120, origin: {x: .88, y: .62},
+    colors: palette, shapes: [bird, kernel, 'circle'], scalar: .8, disableForReducedMotion: true}), 420);
+}
+</script>
+</body>
+</html>
